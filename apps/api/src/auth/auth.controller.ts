@@ -1,0 +1,77 @@
+import { Body, Controller, Get, HttpCode, Inject, Patch, Post, Res, UseGuards } from '@nestjs/common';
+import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import type { Response } from 'express';
+import { CurrentUser, Public } from '../common/decorators.js';
+import type { AuthUser } from '../common/types.js';
+import { APP_CONFIG, type AppConfig } from '../config/config.js';
+import {
+  ChangePasswordDto,
+  LoginDto,
+  RegisterDto,
+  UpdateSettingsDto,
+  UserDto,
+} from './auth.dto.js';
+import { AuthService, toUserDto } from './auth.service.js';
+import { clearSessionCookie, setSessionCookie } from './tokens.js';
+
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
+
+  /** Create an account and sign in (sets the `dp_session` cookie). */
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @Post('register')
+  async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) res: Response): Promise<UserDto> {
+    const issued = await this.auth.register(dto);
+    setSessionCookie(res, issued.token, issued.expiresAt, this.config.cookieSecure);
+    return issued.user;
+  }
+
+  /** Sign in with email and password (sets the `dp_session` cookie). */
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @HttpCode(200)
+  @Post('login')
+  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response): Promise<UserDto> {
+    const issued = await this.auth.login(dto);
+    setSessionCookie(res, issued.token, issued.expiresAt, this.config.cookieSecure);
+    return issued.user;
+  }
+
+  /** Sign out this browser. */
+  @ApiCookieAuth()
+  @HttpCode(204)
+  @Post('logout')
+  async logout(@CurrentUser() user: AuthUser, @Res({ passthrough: true }) res: Response): Promise<void> {
+    await this.auth.logout(user.sessionId);
+    clearSessionCookie(res, this.config.cookieSecure);
+  }
+
+  /** The signed-in writer. */
+  @ApiCookieAuth()
+  @Get('me')
+  me(@CurrentUser() user: AuthUser): UserDto {
+    return toUserDto(user);
+  }
+
+  /** Update display name, time zone or streak minimum. */
+  @ApiCookieAuth()
+  @Patch('me')
+  updateMe(@CurrentUser() user: AuthUser, @Body() dto: UpdateSettingsDto): Promise<UserDto> {
+    return this.auth.updateSettings(user.id, dto);
+  }
+
+  /** Change the password; every other browser is signed out. */
+  @ApiCookieAuth()
+  @HttpCode(204)
+  @Post('password')
+  async changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto): Promise<void> {
+    await this.auth.changePassword(user, dto);
+  }
+}
