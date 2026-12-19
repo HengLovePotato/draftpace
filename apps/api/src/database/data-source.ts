@@ -3,6 +3,7 @@
  * own connection from the same options (see app.module.ts).
  */
 import '../config/load-env.js';
+import './pg-types.js';
 import { DataSource, type DataSourceOptions } from 'typeorm';
 import { ENTITIES } from './entities.js';
 import { MIGRATIONS } from './migrations/index.js';
