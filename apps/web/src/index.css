@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces';
+
+/* Draftpace look: warm paper, ink-blue type, a serif for headings and numbers. */
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  --color-paper: #f7f3ec;
+  --color-card: #fffdf9;
+  --color-line: #e6dfd3;
+  --color-ink: #1f2633;
+  --color-muted: #6b6558;
+  --color-accent: #24365c;
+  --color-accent-soft: #e4e9f3;
+  --color-gold: #e9a23b;
+  --color-ahead: #3f7a4f;
+  --color-ahead-soft: #e3f0e5;
+  --color-behind: #b4472a;
+  --color-behind-soft: #f8e4dd;
+  --color-warn: #a86b12;
+  --color-warn-soft: #fbefd9;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-card p-5 shadow-[0_1px_0_rgba(31,38,51,0.04)];
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-white hover:bg-[#1a2846];
+}
+@utility btn-secondary {
+  @apply btn border border-line bg-card text-ink hover:bg-paper;
+}
+@utility btn-danger {
+  @apply btn border border-behind/40 bg-card text-behind hover:bg-behind-soft;
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none;
+}
+@utility label {
+  @apply mb-1 block text-sm font-medium text-ink;
+}
+@utility num {
+  font-family: var(--font-serif);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
