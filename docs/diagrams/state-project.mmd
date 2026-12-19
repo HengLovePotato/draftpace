@@ -1,0 +1,29 @@
+%% Project lifecycle (state diagram drawn as a flowchart for a readable layout).
+flowchart LR
+    start((" ")) -- create --> PLANNING
+    subgraph active["Active — words can be logged"]
+        PLANNING(["PLANNING"])
+        DRAFTING(["DRAFTING"])
+        REVISING(["REVISING"])
+    end
+    PLANNING -- "start /<br/>first words logged" --> DRAFTING
+    DRAFTING -- revise --> REVISING
+    REVISING -- redraft --> DRAFTING
+    DRAFTING -- complete --> COMPLETE(["COMPLETE"])
+    REVISING -- complete --> COMPLETE
+    COMPLETE -- reopen --> REVISING
+    active <-- "pause / resume" --> PAUSED(["PAUSED<br/>remembers resume_status"])
+    active -- abandon --> ABANDONED(["ABANDONED"])
+    PAUSED -- abandon --> ABANDONED
+    ABANDONED -- revive --> PLANNING
+
+    classDef st fill:#e4e9f3,stroke:#24365c,color:#1f2633
+    classDef done fill:#e3f0e5,stroke:#3f7a4f,color:#1f2633
+    classDef stop fill:#f8e4dd,stroke:#b4472a,color:#1f2633
+    classDef hold fill:#fbefd9,stroke:#a86b12,color:#1f2633
+    class PLANNING,DRAFTING,REVISING st
+    class COMPLETE done
+    class ABANDONED stop
+    class PAUSED hold
+    style start fill:#1f2633,stroke:#1f2633
+    style active fill:#f7f3ec,stroke:#6b6558,stroke-dasharray: 5 4

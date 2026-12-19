@@ -1,0 +1,9 @@
+flowchart TB
+    writer["<b>Writer</b><br/>[Person]<br/>Novelist, student or anyone with a<br/>word target and a deadline"]
+    system["<b>Draftpace</b><br/>[Software system]<br/>Tracks writing projects and sessions and<br/>works out an adaptive daily pace"]
+    writer -- "Plans projects, logs words,<br/>checks today's target<br/>[HTTPS, browser]" --> system
+
+    classDef person fill:#24365c,stroke:#1a2846,color:#ffffff
+    classDef sys fill:#4f6aa0,stroke:#24365c,color:#ffffff
+    class writer person
+    class system sys

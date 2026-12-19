@@ -1,0 +1,36 @@
+sequenceDiagram
+    autonumber
+    actor W as Writer
+    participant B as Web app
+    participant N as nginx / Vite proxy
+    participant A as API (AuthController)
+    participant S as AuthService
+    participant D as PostgreSQL
+
+    W->>B: open Draftpace
+    B->>N: GET /api/auth/session
+    N->>A: forward (no cookie)
+    A-->>B: 200 {"user": null}
+    B-->>W: redirect to /login
+    W->>B: email + password
+    B->>N: POST /api/auth/login
+    N->>A: forward
+    Note over A: ThrottlerGuard: AUTH_RATE_LIMIT per minute
+    A->>S: login(dto)
+    S->>D: SELECT user (with password_hash) by email
+    alt unknown email
+        S->>S: verify against a dummy hash (same timing)
+        S-->>A: 401 Email or password is incorrect
+    else wrong password
+        S-->>A: 401 Email or password is incorrect
+    else password ok
+        S->>S: token = 32 random bytes
+        S->>D: INSERT auth_sessions (sha256(token), expires_at)
+        S->>D: DELETE this user's expired sessions
+        S-->>A: user + token
+        A-->>B: 200 user, Set-Cookie dp_session (HttpOnly, SameSite=Lax)
+    end
+    B->>N: GET /api/dashboard (cookie)
+    N->>A: forward
+    Note over A: AuthGuard: sha256(cookie) → auth_sessions where expires_at > now()
+    A-->>B: 200 dashboard

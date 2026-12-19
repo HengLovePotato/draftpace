@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    participant B as Web app
+    participant C as DashboardController
+    participant S as DashboardService
+    participant P as ProgressService
+    participant F as pace.ts / streak.ts
+    participant D as PostgreSQL
+
+    B->>C: GET /api/dashboard
+    C->>S: dashboard(user)
+    S->>S: today = todayIn(user.timezone)
+    S->>D: active projects (PLANNING, DRAFTING, REVISING)
+    par aggregates
+        S->>P: summarizeMany(projects)
+        P->>D: daily net totals per project (GROUP BY project, date)
+        P->>D: days off
+        P->>F: computePace(input) per project
+    and
+        S->>P: dailyTotalsForUser (words written, cuts ignored)
+    end
+    S->>F: computeStreak(dailyWords, daysOff, minimum, today)
+    S-->>C: today, targets, streak, last 7 days, projects with pace
+    C-->>B: 200 JSON

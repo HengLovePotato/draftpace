@@ -1,0 +1,21 @@
+flowchart LR
+    browser["Browser<br/>(desktop or phone)"]
+    subgraph host["Docker host — docker compose"]
+        direction LR
+        subgraph webc["web container<br/>nginx:1.29-alpine"]
+            nginx["nginx :80<br/>static React build<br/>/api/* → api:3000"]
+        end
+        subgraph apic["api container<br/>node:22-alpine"]
+            entry["entrypoint:<br/>migrate → seed (SEED_DEMO) → start"]
+            nest["NestJS :3000"]
+        end
+        subgraph dbc["db container<br/>postgres:16-alpine"]
+            pg[("PostgreSQL :5432")]
+            vol[["volume db-data"]]
+        end
+    end
+    browser -- "HTTP :8080" --> nginx
+    nginx -- "HTTP :3000" --> nest
+    entry --> nest
+    nest -- "TCP :5432" --> pg
+    pg --- vol

@@ -1,0 +1,11 @@
+flowchart LR
+    writer["Writer<br/>(external entity)"]
+    p0(("0<br/>Draftpace"))
+    writer -- "credentials, projects,<br/>sessions, milestones, days off" --> p0
+    p0 -- "today's targets, pace verdicts,<br/>streak, charts, yearly stats" --> writer
+    p0 -- "session cookie" --> writer
+
+    classDef ext fill:#fdf6e3,stroke:#a86b12,color:#1f2633
+    classDef proc fill:#e4e9f3,stroke:#24365c,color:#1f2633
+    class writer ext
+    class p0 proc

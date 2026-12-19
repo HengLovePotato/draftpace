@@ -1,0 +1,58 @@
+block-beta
+  columns 1
+  web["Web app — React container"]
+  space
+  block:pipeline:1
+    columns 4
+    helmet["helmet + cookie-parser"]
+    guard["AuthGuard (global): dp_session → writer"]
+    throttle["ThrottlerGuard: auth routes"]
+    pipe["ValidationPipe: DTO whitelist"]
+  end
+  space
+  block:controllers:1
+    columns 6
+    authc["Auth controller"]
+    projc["Projects controller"]
+    sessc["Sessions controller"]
+    milc["Milestones controller"]
+    offc["Days-off controller"]
+    dashc["Dashboard + Stats controller"]
+  end
+  space
+  block:services:1
+    columns 7
+    auths["AuthService"]
+    projs["ProjectsService"]
+    sesss["SessionsService"]
+    mils["MilestonesService"]
+    offs["DaysOffService"]
+    prog["ProgressService"]
+    dashs["DashboardService"]
+  end
+  space
+  block:lower:1
+    columns 2
+    block:domain:1
+      columns 5
+      pace["pace.ts"]
+      streak["streak.ts"]
+      status["project-status.ts"]
+      ms["milestones.ts"]
+      dates["dates.ts"]
+    end
+    orm["TypeORM entities, repositories, migrations"]
+  end
+  space
+  db[("PostgreSQL container")]
+
+  web --> pipeline
+  pipeline --> controllers
+  controllers --> services
+  services --> lower
+  lower --> db
+
+  classDef box fill:#e4e9f3,stroke:#24365c,color:#1f2633
+  classDef pure fill:#e3f0e5,stroke:#3f7a4f,color:#1f2633
+  class helmet,guard,throttle,pipe,authc,projc,sessc,milc,offc,dashc,auths,projs,sesss,mils,offs,prog,dashs,orm box
+  class pace,streak,status,ms,dates pure

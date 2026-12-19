@@ -1,0 +1,45 @@
+flowchart LR
+    writer["Writer<br/>(external entity)"]
+
+    p1(("1<br/>Authenticate"))
+    p2(("2<br/>Manage projects<br/>& lifecycle"))
+    p3(("3<br/>Log writing<br/>sessions<br/>(starts the draft)"))
+    p4(("4<br/>Recalculate<br/>milestones"))
+    p5(("5<br/>Manage<br/>days off"))
+    p6(("6<br/>Compute pace,<br/>streaks & stats"))
+
+    d1[("D1 users +<br/>auth_sessions")]
+    d2[("D2 projects")]
+    d3[("D3 writing_sessions")]
+    d4[("D4 milestones")]
+    d5[("D5 days_off")]
+
+    writer -- "email, password" --> p1
+    p1 -- "cookie" --> writer
+    p1 <--> d1
+
+    writer -- "project fields,<br/>lifecycle action" --> p2
+    p2 <--> d2
+
+    writer -- "words or new total,<br/>date, note" --> p3
+    p3 -- "session rows" --> d3
+    p3 --> p4
+    d3 -- "ordered sessions" --> p4
+    p4 -- "reached_on" --> d4
+
+    writer -- "date or range" --> p5
+    p5 --> d5
+
+    d2 --> p6
+    d3 -- "daily totals" --> p6
+    d5 -- "skipped dates" --> p6
+    d1 -- "time zone,<br/>streak minimum" --> p6
+    d4 --> p6
+    p6 -- "today's target, verdict,<br/>projection, streak, heatmap" --> writer
+
+    classDef ext fill:#fdf6e3,stroke:#a86b12,color:#1f2633
+    classDef proc fill:#e4e9f3,stroke:#24365c,color:#1f2633
+    classDef store fill:#ffffff,stroke:#6b6558,color:#1f2633
+    class writer ext
+    class p1,p2,p3,p4,p5,p6 proc
+    class d1,d2,d3,d4,d5 store

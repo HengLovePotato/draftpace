@@ -1,0 +1,38 @@
+sequenceDiagram
+    autonumber
+    actor W as Writer
+    participant B as Web app (QuickLog)
+    participant C as SessionsController
+    participant S as SessionsService
+    participant M as MilestonesService
+    participant D as PostgreSQL
+
+    W->>B: types "New total: 24,350"
+    B->>C: POST /api/projects/{id}/sessions {"totalWords": 24350}
+    Note over C: ValidationPipe: exactly-one check, ranges, date not in future
+    C->>S: create(user, projectId, dto)
+    S->>D: BEGIN
+    S->>D: SELECT project WHERE id AND user_id FOR UPDATE
+    alt not found / other writer
+        S-->>C: 404 Project not found
+    else PAUSED, COMPLETE or ABANDONED
+        S-->>C: 409 resume or reopen it to log words
+    else active
+        S->>D: SELECT starting_words + SUM(words)
+        S->>S: words = 24350 − current total
+        S->>D: INSERT writing_sessions (date = today in writer's zone)
+        opt project was PLANNING
+            S->>D: UPDATE projects SET status = DRAFTING
+        end
+        S->>M: recompute(project)
+        M->>D: SELECT milestones, sessions
+        M->>M: milestoneReachDates()
+        M->>D: UPDATE milestones SET reached_on
+        S->>D: COMMIT
+        S-->>C: 201 session
+    end
+    C-->>B: response
+    B->>B: invalidate dashboard, project, sessions, stats queries
+    B->>C: GET /api/dashboard (refetch)
+    C-->>B: new todayRemaining, streak, pace
+    B-->>W: "Logged +850 words"

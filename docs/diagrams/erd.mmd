@@ -1,0 +1,62 @@
+erDiagram
+    users ||--o{ auth_sessions : "signs in with"
+    users ||--o{ projects : owns
+    users ||--o{ days_off : takes
+    projects ||--o{ writing_sessions : "logs"
+    projects ||--o{ milestones : "is split into"
+
+    users {
+        uuid id PK
+        varchar email UK "lower-cased"
+        varchar display_name
+        text password_hash "Argon2id"
+        varchar timezone "IANA, default UTC"
+        int streak_minimum "1..100000"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    auth_sessions {
+        uuid id PK
+        uuid user_id FK
+        char token_hash UK "SHA-256 of cookie token"
+        timestamptz expires_at
+        timestamptz created_at
+    }
+    projects {
+        uuid id PK
+        uuid user_id FK
+        varchar title
+        project_kind kind
+        project_status status
+        project_status resume_status "nullable"
+        int target_words "1..10000000"
+        int starting_words "0 <= x < target"
+        date start_date
+        date deadline ">= start_date"
+        smallint writing_days "weekday bit mask 1..127"
+        varchar notes "nullable"
+        timestamptz completed_at "nullable"
+    }
+    writing_sessions {
+        uuid id PK
+        uuid project_id FK
+        date date "writer's local date"
+        int words "non-zero, may be negative"
+        int minutes "nullable, 1..1440"
+        varchar note "nullable"
+        timestamptz created_at
+    }
+    milestones {
+        uuid id PK
+        uuid project_id FK
+        varchar title
+        int target_words "unique per project"
+        date due_date "nullable"
+        date reached_on "derived, nullable"
+    }
+    days_off {
+        uuid id PK
+        uuid user_id FK
+        date date "unique per user"
+        varchar reason "nullable"
+    }
