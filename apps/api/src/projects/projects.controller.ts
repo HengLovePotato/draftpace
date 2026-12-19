@@ -11,6 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiErrors } from '../common/api-errors.js';
 import { CurrentUser } from '../common/decorators.js';
 import type { AuthUser } from '../common/types.js';
 import {
@@ -25,6 +26,7 @@ import { ProjectsService } from './projects.service.js';
 
 @ApiTags('projects')
 @ApiCookieAuth()
+@ApiErrors(400, 401, 404)
 @Controller('projects')
 export class ProjectsController {
   constructor(private readonly projects: ProjectsService) {}
@@ -64,6 +66,7 @@ export class ProjectsController {
   }
 
   /** Move the project through its lifecycle (start, revise, complete, pause, resume…). 409 when the action is not allowed from the current status. */
+  @ApiErrors(409)
   @HttpCode(200)
   @Post(':id/transitions')
   transition(

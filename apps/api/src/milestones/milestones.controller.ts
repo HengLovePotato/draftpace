@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiErrors } from '../common/api-errors.js';
 import { CurrentUser } from '../common/decorators.js';
 import type { AuthUser } from '../common/types.js';
 import { CreateMilestoneDto, MilestoneDto, UpdateMilestoneDto } from './milestones.dto.js';
@@ -7,6 +8,7 @@ import { MilestonesService } from './milestones.service.js';
 
 @ApiTags('milestones')
 @ApiCookieAuth()
+@ApiErrors(400, 401, 404)
 @Controller()
 export class MilestonesController {
   constructor(private readonly milestones: MilestonesService) {}
@@ -21,6 +23,7 @@ export class MilestonesController {
   }
 
   /** Add a word-count milestone; its reach date is worked out immediately. */
+  @ApiErrors(409)
   @Post('projects/:projectId/milestones')
   create(
     @CurrentUser() user: AuthUser,

@@ -11,6 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiErrors } from '../common/api-errors.js';
 import { CurrentUser } from '../common/decorators.js';
 import type { AuthUser } from '../common/types.js';
 import { CreateSessionDto, ListSessionsQuery, SessionDto, UpdateSessionDto } from './sessions.dto.js';
@@ -18,6 +19,7 @@ import { SessionsService } from './sessions.service.js';
 
 @ApiTags('sessions')
 @ApiCookieAuth()
+@ApiErrors(400, 401, 404)
 @Controller()
 export class SessionsController {
   constructor(private readonly sessions: SessionsService) {}
@@ -33,6 +35,7 @@ export class SessionsController {
   }
 
   /** Log words: send `words` (added) or `totalWords` (new running total). Logging on a PLANNING project starts the draft; PAUSED, COMPLETE and ABANDONED projects answer 409. */
+  @ApiErrors(409)
   @Post('projects/:projectId/sessions')
   create(
     @CurrentUser() user: AuthUser,

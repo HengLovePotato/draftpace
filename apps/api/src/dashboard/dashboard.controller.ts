@@ -1,5 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiErrors } from '../common/api-errors.js';
 import { CurrentUser } from '../common/decorators.js';
 import type { AuthUser } from '../common/types.js';
 import { DashboardDto, StatsDto, StatsQuery } from './dashboard.dto.js';
@@ -7,6 +8,7 @@ import { DashboardService } from './dashboard.service.js';
 
 @ApiTags('dashboard')
 @ApiCookieAuth()
+@ApiErrors(400, 401)
 @Controller()
 export class DashboardController {
   constructor(private readonly dashboard: DashboardService) {}

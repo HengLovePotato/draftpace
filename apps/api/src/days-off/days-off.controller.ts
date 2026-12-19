@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiErrors } from '../common/api-errors.js';
 import { CurrentUser } from '../common/decorators.js';
 import type { AuthUser } from '../common/types.js';
 import { CreateDayOffDto, DayOffDto, ListDaysOffQuery } from './days-off.dto.js';
@@ -7,6 +8,7 @@ import { DaysOffService } from './days-off.service.js';
 
 @ApiTags('days off')
 @ApiCookieAuth()
+@ApiErrors(400, 401)
 @Controller('days-off')
 export class DaysOffController {
   constructor(private readonly daysOff: DaysOffService) {}
