@@ -13,7 +13,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "npm run dev --workspace apps/api & npm run dev --workspace apps/web",
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev --workspace apps/api\" \"npm run dev --workspace apps/web\"",
     "build": "npm run build --workspaces",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -28,6 +28,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
+    "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
