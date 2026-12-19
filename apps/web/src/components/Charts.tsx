@@ -1,5 +1,6 @@
 import type { ChartPoint } from '../api/types';
 import { addDays, formatDate, formatWords, weekdayShort } from '../lib/format';
+import { SHADES, shadeFor } from '../lib/heatmap';
 
 function compact(n: number) {
   if (Math.abs(n) >= 1000) return `${Math.round(n / 100) / 10}k`.replace('.0k', 'k');
@@ -136,16 +137,6 @@ export function WeekBars({ days }: { days: { date: string; words: number; isDayO
       ))}
     </ol>
   );
-}
-
-const SHADES = ['#ece6db', '#c9d3e6', '#8fa3c8', '#4f6aa0', '#24365c'];
-
-export function shadeFor(words: number) {
-  if (words <= 0) return SHADES[0]!;
-  if (words < 250) return SHADES[1]!;
-  if (words < 750) return SHADES[2]!;
-  if (words < 1500) return SHADES[3]!;
-  return SHADES[4]!;
 }
 
 /** GitHub-style year heatmap: one column per week, Monday at the top. */

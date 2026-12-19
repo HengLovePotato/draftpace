@@ -3,11 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useLogin, useRegister } from '../api/hooks';
 import { ErrorNote } from '../components/Feedback';
 import { Logo } from '../components/Logo';
-
-/** Only follow same-site relative paths after sign-in (no open redirects). */
-export function safeNext(next: string | null): string {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
-}
+import { safeNext } from '../lib/navigation';
 
 function Intro({ title }: { title: string }) {
   return (
