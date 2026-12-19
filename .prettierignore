@@ -8,3 +8,4 @@ docs/diagrams/*.svg
 docs/openapi.yaml
 playwright-report
 test-results
+apps/api/src/database/migrations/*-*.ts
