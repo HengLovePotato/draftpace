@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DATABASE_URL: postgresql://draftpace:draftpace@localhost:5432/draftpace
+  TEST_DATABASE_URL: postgresql://draftpace:draftpace@localhost:5432/draftpace_test
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build, e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: draftpace
+          POSTGRES_PASSWORD: draftpace
+          POSTGRES_DB: draftpace
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U draftpace" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Create the test database
+        run: PGPASSWORD=draftpace psql -h localhost -U draftpace -d draftpace -c 'CREATE DATABASE draftpace_test'
+      - name: Lint
+        run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Migrate
+        run: npm run db:migrate
+      - name: Check entities and migrations are in sync
+        run: npm run db:migration:check --workspace apps/api
+      - name: Check docs/openapi.yaml is up to date
+        run: npm run openapi:export && git diff --exit-code -- docs/openapi.yaml
+      - name: Unit, integration and component tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Seed demo data
+        run: npm run db:seed
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npm run test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the compose stack
+        run: docker compose build
+      - name: Start it and wait for the API
+        run: |
+          docker compose up -d
+          for i in $(seq 1 40); do
+            if curl -fs http://localhost:8080/api/health; then exit 0; fi
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+      - name: Sign in through nginx
+        run: |
+          curl -fs -X POST http://localhost:8080/api/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"demo@draftpace.app","password":"draftpace-demo"}'
+      - name: Stop
+        if: always()
+        run: docker compose down -v
