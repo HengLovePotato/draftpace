@@ -41,7 +41,10 @@ export class ProgressService {
     return result;
   }
 
-  /** Total words per date across all of a writer's projects. */
+  /**
+   * Words *written* per date across all of a writer's projects: the sum of positive sessions.
+   * Cuts made while revising lower a project's total but never cost a streak day.
+   */
   async dailyTotalsForUser(
     userId: string,
     from?: IsoDate,
@@ -51,7 +54,7 @@ export class ProgressService {
       .createQueryBuilder('s')
       .innerJoin('s.project', 'p')
       .select('s.date', 'date')
-      .addSelect('SUM(s.words)::int', 'words')
+      .addSelect('SUM(GREATEST(s.words, 0))::int', 'words')
       .where('p.userId = :userId', { userId })
       .groupBy('s.date')
       .orderBy('s.date');

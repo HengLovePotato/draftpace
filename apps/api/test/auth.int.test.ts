@@ -99,6 +99,13 @@ describe('auth', () => {
     await request(server).get('/api/health').expect(200);
   });
 
+  it('reports the session state without an error when signed out', async () => {
+    await request(app.getHttpServer()).get('/api/auth/session').expect(200, { user: null });
+    const { agent, email } = await signUp(app);
+    const res = await agent.get('/api/auth/session').expect(200);
+    expect(res.body.user.email).toBe(email);
+  });
+
   it('signs out and invalidates the session', async () => {
     const { agent } = await signUp(app);
     await agent.get('/api/auth/me').expect(200);

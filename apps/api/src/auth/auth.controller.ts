@@ -6,12 +6,13 @@ import {
   Inject,
   Patch,
   Post,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { ApiErrors } from '../common/api-errors.js';
 import { CurrentUser, Public } from '../common/decorators.js';
 import type { AuthUser } from '../common/types.js';
@@ -20,6 +21,7 @@ import {
   ChangePasswordDto,
   LoginDto,
   RegisterDto,
+  SessionStateDto,
   UpdateSettingsDto,
   UserDto,
 } from './auth.dto.js';
@@ -71,6 +73,13 @@ export class AuthController {
   ): Promise<void> {
     await this.auth.logout(user.sessionId);
     clearSessionCookie(res, this.config.cookieSecure);
+  }
+
+  /** Who is signed in, without an error when nobody is (used by the web app on start-up). */
+  @Public()
+  @Get('session')
+  session(@Req() req: Request): SessionStateDto {
+    return { user: req.user ? toUserDto(req.user) : null };
   }
 
   /** The signed-in writer. */

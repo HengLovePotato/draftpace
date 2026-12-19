@@ -64,7 +64,7 @@ export class DashboardService {
         .innerJoin('s.project', 'p')
         .select('p.id', 'projectId')
         .addSelect('p.title', 'title')
-        .addSelect('SUM(s.words)::int', 'words')
+        .addSelect('SUM(GREATEST(s.words, 0))::int', 'words')
         .where('p.userId = :userId AND s.date BETWEEN :from AND :to', { userId: user.id, from, to })
         .groupBy('p.id')
         .addGroupBy('p.title')
@@ -73,9 +73,9 @@ export class DashboardService {
     ]);
 
     const days = [...dailyWords.entries()]
-      .filter(([, words]) => words !== 0)
+      .filter(([, words]) => words > 0)
       .map(([date, words]) => ({ date, words }));
-    const written = days.filter((d) => d.words > 0);
+    const written = days;
     const totalWords = days.reduce((sum, d) => sum + d.words, 0);
     const byMonth = Array.from({ length: 12 }, () => 0);
     for (const d of days) byMonth[Number(d.date.slice(5, 7)) - 1]! += d.words;
@@ -97,7 +97,9 @@ export class DashboardService {
         today: minDate(today, to),
       }).longest,
       byMonth,
-      byProject: byProject.map((r) => ({ ...r, words: Number(r.words) })),
+      byProject: byProject
+        .map((r) => ({ ...r, words: Number(r.words) }))
+        .filter((r) => r.words > 0),
       days,
     };
   }

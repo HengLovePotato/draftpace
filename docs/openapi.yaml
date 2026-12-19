@@ -109,6 +109,20 @@ paths:
       summary: Sign out this browser.
       tags:
         - auth
+  /api/auth/session:
+    get:
+      operationId: AuthController_session
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionStateDto"
+      summary: Who is signed in, without an error when nobody is (used by the web app on start-up).
+      tags:
+        - auth
   /api/auth/me:
     get:
       operationId: AuthController_me
@@ -1077,6 +1091,17 @@ components:
       required:
         - email
         - password
+    SessionStateDto:
+      type: object
+      properties:
+        user:
+          nullable: true
+          description: The signed-in writer, or null when signed out.
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/UserDto"
+      required:
+        - user
     UpdateSettingsDto:
       type: object
       properties:
@@ -1713,6 +1738,7 @@ components:
           type: number
         totalWords:
           type: number
+          description: Words written in the year (cuts not subtracted).
         daysWritten:
           type: number
         averagePerDayWritten:
@@ -1734,7 +1760,7 @@ components:
           items:
             $ref: "#/components/schemas/ProjectWordsDto"
         days:
-          description: Every date with words logged (net), for the heatmap.
+          description: Every date with words written, for the heatmap.
           type: array
           items:
             $ref: "#/components/schemas/DayTotalDto"

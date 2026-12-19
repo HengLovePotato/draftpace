@@ -92,3 +92,8 @@ export class ChangePasswordDto {
   @MaxLength(200)
   newPassword: string;
 }
+
+export class SessionStateDto {
+  /** The signed-in writer, or null when signed out. */
+  user: UserDto | null;
+}

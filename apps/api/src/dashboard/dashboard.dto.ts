@@ -21,6 +21,7 @@ export class WeekDayDto extends DayTotalDto {
   isDayOff: boolean;
 }
 
+/** Daily figures (streak, last seven days, wordsToday) count words written; cuts are not subtracted. */
 export class DashboardDto {
   /** Today in the writer's time zone. */
   today: string;
@@ -55,8 +56,10 @@ export class ProjectWordsDto {
   words: number;
 }
 
+/** Stats count words written (positive sessions); cuts are not subtracted. */
 export class StatsDto {
   year: number;
+  /** Words written in the year (cuts not subtracted). */
   totalWords: number;
   daysWritten: number;
   averagePerDayWritten: number;
@@ -65,6 +68,6 @@ export class StatsDto {
   /** Twelve monthly totals, January first. */
   byMonth: number[];
   byProject: ProjectWordsDto[];
-  /** Every date with words logged (net), for the heatmap. */
+  /** Every date with words written, for the heatmap. */
   days: DayTotalDto[];
 }

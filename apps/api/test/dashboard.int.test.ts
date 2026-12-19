@@ -126,6 +126,29 @@ describe('dashboard', () => {
   });
 });
 
+describe('words written vs net words', () => {
+  it('does not let a revision cut break the streak or the heatmap', async () => {
+    const { agent } = await signUp(app);
+    const { id } = await createProject(agent, { startingWords: 5000 });
+    await agent
+      .post(`/api/projects/${id}/sessions`)
+      .send({ words: 300, date: daysFromToday(-1) })
+      .expect(201);
+    await agent.post(`/api/projects/${id}/sessions`).send({ words: 400 }).expect(201);
+    await agent.post(`/api/projects/${id}/sessions`).send({ words: -900 }).expect(201);
+
+    const dash = await agent.get('/api/dashboard').expect(200);
+    expect(dash.body.wordsToday).toBe(400);
+    expect(dash.body.streak).toMatchObject({ current: 2, todayMet: true });
+    // The project total is still net of the cut.
+    expect(dash.body.activeProjects[0].pace.totalWords).toBe(4800);
+    expect(dash.body.activeProjects[0].pace.writtenToday).toBe(-500);
+
+    const stats = await agent.get(`/api/stats?year=${today().slice(0, 4)}`).expect(200);
+    expect(stats.body.bestDay).toEqual({ date: today(), words: 400 });
+  });
+});
+
 describe('stats', () => {
   it('aggregates a year of writing', async () => {
     const { agent } = await signUp(app);
