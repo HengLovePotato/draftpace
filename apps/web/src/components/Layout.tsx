@@ -1,4 +1,5 @@
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
+import { useState } from 'react';
+import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router';
 import { useLogout, useMe } from '../api/hooks';
 import { ErrorNote, Loading } from './Feedback';
 import { Logo } from './Logo';
@@ -14,13 +15,17 @@ const NAV = [
 export function AppLayout() {
   const me = useMe();
   const location = useLocation();
-  const navigate = useNavigate();
   const logout = useLogout();
+  // After an explicit sign-out, go to a plain /login (no "next" back to this page).
+  const [signingOut, setSigningOut] = useState(false);
 
   if (me.isPending) return <Loading />;
   if (me.isError) return <ErrorNote error={me.error} />;
   if (!me.data) {
-    const next = location.pathname === '/' ? '' : `?next=${encodeURIComponent(location.pathname)}`;
+    const next =
+      signingOut || location.pathname === '/'
+        ? ''
+        : `?next=${encodeURIComponent(location.pathname)}`;
     return <Navigate to={`/login${next}`} replace />;
   }
 
@@ -47,7 +52,10 @@ export function AppLayout() {
           </nav>
           <button
             className="ml-auto text-sm text-muted hover:text-ink sm:ml-2"
-            onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })}
+            onClick={() => {
+              setSigningOut(true);
+              logout.mutate();
+            }}
           >
             Sign out
           </button>

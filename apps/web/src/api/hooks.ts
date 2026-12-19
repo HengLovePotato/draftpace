@@ -205,10 +205,9 @@ export function useDeleteProject() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api<void>(`/projects/${id}`, { method: 'DELETE' }),
-    onSuccess: (_, id) => {
-      qc.removeQueries({ queryKey: keys.project(id) });
-      invalidateWriting(qc);
-    },
+    // The deleted project's own queries are left to expire: removing them while the page that
+    // shows them is still mounted (navigation runs in a transition) would refetch them and 404.
+    onSuccess: () => invalidateWriting(qc),
   });
 }
 
