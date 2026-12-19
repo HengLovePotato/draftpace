@@ -65,9 +65,12 @@ export class SessionsService {
       if (dto.totalWords !== undefined) {
         const current = await this.currentTotal(em, project);
         words = dto.totalWords - current;
-        if (words === 0) throw new BadRequestException('totalWords is the same as the current total.');
+        if (words === 0)
+          throw new BadRequestException('totalWords is the same as the current total.');
         if (Math.abs(words) > 100_000) {
-          throw new BadRequestException('A single session can change the total by at most 100,000 words.');
+          throw new BadRequestException(
+            'A single session can change the total by at most 100,000 words.',
+          );
         }
       }
       const session = await em.save(

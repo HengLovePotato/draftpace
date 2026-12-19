@@ -1,15 +1,16 @@
-import {
-  ConflictException,
-  Inject,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { ConflictException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThan, MoreThan, Not, type Repository } from 'typeorm';
 import { APP_CONFIG, type AppConfig } from '../config/config.js';
 import { AuthSession, User } from '../database/entities.js';
 import type { AuthUser } from '../common/types.js';
-import type { ChangePasswordDto, LoginDto, RegisterDto, UpdateSettingsDto, UserDto } from './auth.dto.js';
+import type {
+  ChangePasswordDto,
+  LoginDto,
+  RegisterDto,
+  UpdateSettingsDto,
+  UserDto,
+} from './auth.dto.js';
 import { getDummyHash, hashPassword, verifyPassword } from './password.js';
 import { generateToken, hashToken } from './tokens.js';
 
@@ -19,7 +20,9 @@ export interface IssuedSession {
   expiresAt: Date;
 }
 
-export function toUserDto(user: Pick<User, 'id' | 'email' | 'displayName' | 'timezone' | 'streakMinimum'>): UserDto {
+export function toUserDto(
+  user: Pick<User, 'id' | 'email' | 'displayName' | 'timezone' | 'streakMinimum'>,
+): UserDto {
   return {
     id: user.id,
     email: user.email,

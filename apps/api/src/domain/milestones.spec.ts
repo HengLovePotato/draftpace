@@ -15,7 +15,13 @@ describe('milestoneReachDates', () => {
       ],
       [1000, 2000, 5000],
     );
-    expect(result).toEqual(new Map([[1000, '2026-12-02'], [2000, '2026-12-03'], [5000, null]]));
+    expect(result).toEqual(
+      new Map([
+        [1000, '2026-12-02'],
+        [2000, '2026-12-03'],
+        [5000, null],
+      ]),
+    );
   });
 
   it('counts starting words as reached on the start date', () => {

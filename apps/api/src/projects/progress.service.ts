@@ -42,7 +42,11 @@ export class ProgressService {
   }
 
   /** Total words per date across all of a writer's projects. */
-  async dailyTotalsForUser(userId: string, from?: IsoDate, to?: IsoDate): Promise<Map<IsoDate, number>> {
+  async dailyTotalsForUser(
+    userId: string,
+    from?: IsoDate,
+    to?: IsoDate,
+  ): Promise<Map<IsoDate, number>> {
     const qb = this.sessions
       .createQueryBuilder('s')
       .innerJoin('s.project', 'p')
@@ -96,7 +100,11 @@ export class ProgressService {
   }
 
   /** Summaries (with pace) for many projects at once. */
-  async summarizeMany(userId: string, projects: Project[], today: IsoDate): Promise<ProjectSummaryDto[]> {
+  async summarizeMany(
+    userId: string,
+    projects: Project[],
+    today: IsoDate,
+  ): Promise<ProjectSummaryDto[]> {
     const [daysOff, totals] = await Promise.all([
       this.daysOffFor(userId),
       this.dailyTotalsByProject(projects.map((p) => p.id)),
@@ -105,5 +113,4 @@ export class ProgressService {
       this.summarize(p, computePace(this.paceInput(p, totals.get(p.id) ?? [], daysOff, today))),
     );
   }
-
 }

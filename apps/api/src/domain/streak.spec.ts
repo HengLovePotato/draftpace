@@ -38,7 +38,12 @@ describe('computeStreak', () => {
   it('breaks on a missed day', () => {
     const s = computeStreak({
       ...base,
-      dailyWords: words({ '2026-12-14': 500, '2026-12-15': 500, '2026-12-16': 500, '2026-12-18': 200 }),
+      dailyWords: words({
+        '2026-12-14': 500,
+        '2026-12-15': 500,
+        '2026-12-16': 500,
+        '2026-12-18': 200,
+      }),
     });
     expect(s.current).toBe(1);
     expect(s.longest).toBe(3);

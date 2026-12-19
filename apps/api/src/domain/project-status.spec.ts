@@ -8,7 +8,10 @@ import {
   type LifecycleState,
 } from './project-status.js';
 
-const state = (status: LifecycleState['status'], extra: Partial<LifecycleState> = {}): LifecycleState => ({
+const state = (
+  status: LifecycleState['status'],
+  extra: Partial<LifecycleState> = {},
+): LifecycleState => ({
   status,
   resumeStatus: null,
   completedAt: null,
@@ -38,7 +41,10 @@ describe('project lifecycle', () => {
   it('remembers where a paused project resumes', () => {
     const paused = applyTransition(state('REVISING'), 'pause');
     expect(paused).toMatchObject({ status: 'PAUSED', resumeStatus: 'REVISING' });
-    expect(applyTransition(paused, 'resume')).toMatchObject({ status: 'REVISING', resumeStatus: null });
+    expect(applyTransition(paused, 'resume')).toMatchObject({
+      status: 'REVISING',
+      resumeStatus: null,
+    });
   });
 
   it('resumes into drafting when the previous status is unknown', () => {

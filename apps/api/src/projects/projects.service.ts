@@ -107,7 +107,10 @@ export class ProjectsService {
         );
       }
       await em.save(project);
-      if (before.startDate !== project.startDate || before.startingWords !== project.startingWords) {
+      if (
+        before.startDate !== project.startDate ||
+        before.startingWords !== project.startingWords
+      ) {
         await this.milestones.recompute(em, project);
       }
     });

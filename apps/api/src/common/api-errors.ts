@@ -25,6 +25,8 @@ const DESCRIPTIONS: Record<number, string> = {
 /** Documents the error responses a route can return. */
 export function ApiErrors(...codes: number[]) {
   return applyDecorators(
-    ...codes.map((status) => ApiResponse({ status, description: DESCRIPTIONS[status], type: ErrorDto })),
+    ...codes.map((status) =>
+      ApiResponse({ status, description: DESCRIPTIONS[status], type: ErrorDto }),
+    ),
   );
 }

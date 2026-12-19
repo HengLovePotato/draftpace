@@ -33,7 +33,10 @@ export class ProjectsController {
 
   /** The writer's projects with today's pace for each, nearest deadline first. */
   @Get()
-  list(@CurrentUser() user: AuthUser, @Query() query: ListProjectsQuery): Promise<ProjectSummaryDto[]> {
+  list(
+    @CurrentUser() user: AuthUser,
+    @Query() query: ListProjectsQuery,
+  ): Promise<ProjectSummaryDto[]> {
     return this.projects.list(user, query);
   }
 
@@ -45,7 +48,10 @@ export class ProjectsController {
 
   /** A project with pace, burn-up chart and milestones. */
   @Get(':id')
-  get(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<ProjectDetailDto> {
+  get(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ProjectDetailDto> {
     return this.projects.get(user, id);
   }
 
@@ -61,7 +67,10 @@ export class ProjectsController {
   /** Delete a project with its sessions and milestones. */
   @HttpCode(204)
   @Delete(':id')
-  async remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+  async remove(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
     await this.projects.remove(user, id);
   }
 

@@ -152,7 +152,8 @@ export async function seed() {
       startDate: saltStart,
       deadline: addDays(today, 75),
       writingDays: MON_TO_SAT,
-      notes: 'Second draft of the caravan novel. Aim: finish the draft before the spring residency.',
+      notes:
+        'Second draft of the caravan novel. Aim: finish the draft before the spring residency.',
     },
     salt,
     [
@@ -169,7 +170,12 @@ export async function seed() {
     min: 300,
     max: 900,
   });
-  hours.push({ date: addDays(today, -3), words: -650, minutes: 50, note: 'Cut the dream sequence' });
+  hours.push({
+    date: addDays(today, -3),
+    words: -650,
+    minutes: 50,
+    note: 'Cut the dream sequence',
+  });
   await createProject(
     maya.id,
     {

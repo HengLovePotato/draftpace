@@ -13,28 +13,14 @@
  *    planned day's words of slack either way.
  *  - The projection uses the average words per writing day over the last 14 calendar days.
  */
-import {
-  addDays,
-  eachDay,
-  type IsoDate,
-  maxDate,
-  minDate,
-  weekdayBit,
-} from './dates.js';
+import { addDays, eachDay, type IsoDate, maxDate, minDate, weekdayBit } from './dates.js';
 import type { ProjectStatus } from './project-status.js';
 
 export const PROJECTION_WINDOW_DAYS = 14;
 const MAX_PROJECTION_DAYS = 3650;
 
 export type PaceStatus =
-  | 'done'
-  | 'ahead'
-  | 'on_track'
-  | 'behind'
-  | 'overdue'
-  | 'not_started'
-  | 'paused'
-  | 'closed';
+  'done' | 'ahead' | 'on_track' | 'behind' | 'overdue' | 'not_started' | 'paused' | 'closed';
 
 export interface SessionLike {
   date: IsoDate;
@@ -106,7 +92,8 @@ function sumWords(sessions: readonly SessionLike[], predicate: (d: IsoDate) => b
 function plannedAt(input: PaceInput, totalWritingDays: number, date: IsoDate): number {
   const { startingWords, targetWords, startDate, deadline, writingDays, daysOff } = input;
   if (date < startDate) return startingWords;
-  if (date >= deadline || totalWritingDays === 0) return date >= deadline ? targetWords : startingWords;
+  if (date >= deadline || totalWritingDays === 0)
+    return date >= deadline ? targetWords : startingWords;
   const elapsed = countWritingDays(startDate, date, writingDays, daysOff);
   return Math.round(startingWords + ((targetWords - startingWords) * elapsed) / totalWritingDays);
 }
@@ -141,7 +128,9 @@ export function computePace(input: PaceInput): Pace {
   const totalWritingDays = countWritingDays(startDate, deadline, writingDays, daysOff);
   const firstCountedDay = maxDate(today, startDate);
   const writingDaysLeft =
-    firstCountedDay > deadline ? 0 : countWritingDays(firstCountedDay, deadline, writingDays, daysOff);
+    firstCountedDay > deadline
+      ? 0
+      : countWritingDays(firstCountedDay, deadline, writingDays, daysOff);
   const isWritingDayToday =
     today >= startDate && today <= deadline && isWritingDay(today, writingDays, daysOff);
 
@@ -150,7 +139,9 @@ export function computePace(input: PaceInput): Pace {
       ? Math.ceil(Math.max(0, targetWords - startingWords) / totalWritingDays)
       : Math.max(0, targetWords - startingWords);
   const dailyTarget =
-    writingDaysLeft > 0 ? Math.ceil(remainingAtStartOfToday / writingDaysLeft) : remainingAtStartOfToday;
+    writingDaysLeft > 0
+      ? Math.ceil(remainingAtStartOfToday / writingDaysLeft)
+      : remainingAtStartOfToday;
   const todayTarget = isWritingDayToday || today > deadline ? dailyTarget : 0;
   const todayRemaining = Math.max(0, todayTarget - writtenToday);
 
@@ -167,7 +158,7 @@ export function computePace(input: PaceInput): Pace {
 
   const projectedFinish =
     remainingWords === 0
-      ? lastSessionDate(sessions) ?? today
+      ? (lastSessionDate(sessions) ?? today)
       : projectFinish(
           remainingWords,
           averageDailyWords,
@@ -180,7 +171,8 @@ export function computePace(input: PaceInput): Pace {
   return {
     totalWords,
     remainingWords,
-    percentComplete: targetWords > 0 ? Math.min(100, Math.floor((totalWords / targetWords) * 100)) : 0,
+    percentComplete:
+      targetWords > 0 ? Math.min(100, Math.floor((totalWords / targetWords) * 100)) : 0,
     writtenToday,
     totalWritingDays,
     writingDaysLeft,
@@ -198,7 +190,10 @@ export function computePace(input: PaceInput): Pace {
 }
 
 function lastSessionDate(sessions: readonly SessionLike[]): IsoDate | null {
-  return sessions.reduce<IsoDate | null>((max, s) => (max === null || s.date > max ? s.date : max), null);
+  return sessions.reduce<IsoDate | null>(
+    (max, s) => (max === null || s.date > max ? s.date : max),
+    null,
+  );
 }
 
 function paceStatus(

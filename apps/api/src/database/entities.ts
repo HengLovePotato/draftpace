@@ -17,10 +17,7 @@ import {
   UpdateDateColumn,
   type Relation,
 } from 'typeorm';
-import {
-  PROJECT_STATUSES,
-  type ProjectStatus,
-} from '../domain/project-status.js';
+import { PROJECT_STATUSES, type ProjectStatus } from '../domain/project-status.js';
 
 export const PROJECT_KINDS = [
   'NOVEL',
@@ -93,7 +90,10 @@ export class AuthSession {
 @Entity({ name: 'projects' })
 @Index('projects_user_id_status_idx', ['userId', 'status'])
 @Check('projects_target_words_check', '"target_words" BETWEEN 1 AND 10000000')
-@Check('projects_starting_words_check', '"starting_words" >= 0 AND "starting_words" < "target_words"')
+@Check(
+  'projects_starting_words_check',
+  '"starting_words" >= 0 AND "starting_words" < "target_words"',
+)
 @Check('projects_dates_check', '"deadline" >= "start_date"')
 @Check('projects_writing_days_check', '"writing_days" BETWEEN 1 AND 127')
 export class Project {

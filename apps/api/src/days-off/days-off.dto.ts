@@ -14,7 +14,9 @@ export class CreateDayOffDto {
 
   /** @example "Christmas with family" */
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() || null : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() || null : value,
+  )
   @ValidateIf((_, v) => v !== null)
   @IsString()
   @MaxLength(120)

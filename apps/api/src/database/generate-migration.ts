@@ -61,4 +61,6 @@ ${down}
 }
 `,
 );
-console.info(`Wrote ${path.relative(process.cwd(), file)} — register ${className} in migrations/index.ts.`);
+console.info(
+  `Wrote ${path.relative(process.cwd(), file)} — register ${className} in migrations/index.ts.`,
+);

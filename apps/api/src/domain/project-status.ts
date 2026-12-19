@@ -36,18 +36,20 @@ export type ProjectAction = (typeof PROJECT_ACTIONS)[number];
 
 const ACTIVE: readonly ProjectStatus[] = ['PLANNING', 'DRAFTING', 'REVISING'];
 
-const RULES: Record<ProjectAction, { from: readonly ProjectStatus[]; to: ProjectStatus | 'resume' }> =
-  {
-    start: { from: ['PLANNING'], to: 'DRAFTING' },
-    revise: { from: ['DRAFTING'], to: 'REVISING' },
-    redraft: { from: ['REVISING'], to: 'DRAFTING' },
-    complete: { from: ['DRAFTING', 'REVISING'], to: 'COMPLETE' },
-    pause: { from: ACTIVE, to: 'PAUSED' },
-    resume: { from: ['PAUSED'], to: 'resume' },
-    abandon: { from: [...ACTIVE, 'PAUSED'], to: 'ABANDONED' },
-    reopen: { from: ['COMPLETE'], to: 'REVISING' },
-    revive: { from: ['ABANDONED'], to: 'PLANNING' },
-  };
+const RULES: Record<
+  ProjectAction,
+  { from: readonly ProjectStatus[]; to: ProjectStatus | 'resume' }
+> = {
+  start: { from: ['PLANNING'], to: 'DRAFTING' },
+  revise: { from: ['DRAFTING'], to: 'REVISING' },
+  redraft: { from: ['REVISING'], to: 'DRAFTING' },
+  complete: { from: ['DRAFTING', 'REVISING'], to: 'COMPLETE' },
+  pause: { from: ACTIVE, to: 'PAUSED' },
+  resume: { from: ['PAUSED'], to: 'resume' },
+  abandon: { from: [...ACTIVE, 'PAUSED'], to: 'ABANDONED' },
+  reopen: { from: ['COMPLETE'], to: 'REVISING' },
+  revive: { from: ['ABANDONED'], to: 'PLANNING' },
+};
 
 export interface LifecycleState {
   status: ProjectStatus;

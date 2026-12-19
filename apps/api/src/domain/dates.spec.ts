@@ -44,7 +44,7 @@ describe('dates', () => {
     expect([...eachDay('2026-12-02', '2026-12-01')]).toEqual([]);
   });
 
-  it('works out today in the writer\'s time zone', () => {
+  it("works out today in the writer's time zone", () => {
     const now = new Date('2026-12-19T20:30:00Z');
     expect(todayIn('UTC', now)).toBe('2026-12-19');
     expect(todayIn('Asia/Kuala_Lumpur', now)).toBe('2026-12-20');

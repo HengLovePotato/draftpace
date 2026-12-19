@@ -14,7 +14,12 @@ import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { ApiErrors } from '../common/api-errors.js';
 import { CurrentUser } from '../common/decorators.js';
 import type { AuthUser } from '../common/types.js';
-import { CreateSessionDto, ListSessionsQuery, SessionDto, UpdateSessionDto } from './sessions.dto.js';
+import {
+  CreateSessionDto,
+  ListSessionsQuery,
+  SessionDto,
+  UpdateSessionDto,
+} from './sessions.dto.js';
 import { SessionsService } from './sessions.service.js';
 
 @ApiTags('sessions')
@@ -57,7 +62,10 @@ export class SessionsController {
 
   @HttpCode(204)
   @Delete('sessions/:id')
-  async remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+  async remove(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
     await this.sessions.remove(user, id);
   }
 }

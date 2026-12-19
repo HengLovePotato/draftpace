@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, Inject, Patch, Post, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Patch,
+  Post,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Response } from 'express';
@@ -29,7 +39,10 @@ export class AuthController {
   @UseGuards(ThrottlerGuard)
   @ApiErrors(400, 409, 429)
   @Post('register')
-  async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) res: Response): Promise<UserDto> {
+  async register(
+    @Body() dto: RegisterDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<UserDto> {
     const issued = await this.auth.register(dto);
     setSessionCookie(res, issued.token, issued.expiresAt, this.config.cookieSecure);
     return issued.user;
@@ -52,7 +65,10 @@ export class AuthController {
   @HttpCode(204)
   @ApiErrors(401)
   @Post('logout')
-  async logout(@CurrentUser() user: AuthUser, @Res({ passthrough: true }) res: Response): Promise<void> {
+  async logout(
+    @CurrentUser() user: AuthUser,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
     await this.auth.logout(user.sessionId);
     clearSessionCookie(res, this.config.cookieSecure);
   }
@@ -78,7 +94,10 @@ export class AuthController {
   @HttpCode(204)
   @ApiErrors(400, 401)
   @Post('password')
-  async changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto): Promise<void> {
+  async changePassword(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: ChangePasswordDto,
+  ): Promise<void> {
     await this.auth.changePassword(user, dto);
   }
 }
