@@ -3,7 +3,7 @@
 # container so the session cookie stays same-origin. Build from the repository root:
 #   docker build -f apps/web/Dockerfile -t draftpace-web .
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
