@@ -31,5 +31,5 @@ All notable changes to this project are documented here. The format is based on
 - Documentation: architecture (C4, sequences, lifecycle, data flow), database, API, tutorial,
   how-to guides and four ADRs.
 
-[Unreleased]: https://github.com/YOUR-USERNAME/draftpace/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/YOUR-USERNAME/draftpace/releases/tag/v0.1.0
+[Unreleased]: https://github.com/HengLovePotato/draftpace/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/HengLovePotato/draftpace/releases/tag/v0.1.0

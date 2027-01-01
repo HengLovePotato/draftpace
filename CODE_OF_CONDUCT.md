@@ -36,7 +36,7 @@ represents the project elsewhere.
 ## Reporting
 
 Report unacceptable behaviour privately to the maintainers through the contact listed on the
-repository owner's GitHub profile (https://github.com/YOUR-USERNAME), or by opening a private
+repository owner's GitHub profile (https://github.com/HengLovePotato), or by opening a private
 security advisory if no other channel is available. Every report is reviewed promptly and kept
 confidential as far as possible.
 

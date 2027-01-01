@@ -7,7 +7,7 @@
 **Writing goals that pace themselves.** Set a word target and a deadline, log your sessions, and
 get a daily target that adapts to your writing days, your days off and your real pace.
 
-[![CI](https://github.com/YOUR-USERNAME/draftpace/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/draftpace/actions/workflows/ci.yml)
+[![CI](https://github.com/HengLovePotato/draftpace/actions/workflows/ci.yml/badge.svg)](https://github.com/HengLovePotato/draftpace/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)
 ![NestJS](https://img.shields.io/badge/NestJS-12-e0234e?logo=nestjs&logoColor=white)
@@ -112,7 +112,7 @@ known limitations.
 ### With Docker
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/draftpace.git
+git clone https://github.com/HengLovePotato/draftpace.git
 cd draftpace
 docker compose up --build
 ```

@@ -9,7 +9,7 @@
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Report privately through GitHub's
-[private vulnerability reporting](https://github.com/YOUR-USERNAME/draftpace/security/advisories/new)
+[private vulnerability reporting](https://github.com/HengLovePotato/draftpace/security/advisories/new)
 with:
 
 - what the problem is and its impact,
